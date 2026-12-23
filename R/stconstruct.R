@@ -10,6 +10,7 @@ stConstruct = function(x, space, time, SpatialObj = NULL,
 	if (is(x, "matrix"))
 		x = data.frame(x)
 	stopifnot(is(x, "data.frame"))
+	x = as.data.frame(x)
 	#stopifnot(isIndex(space) && isIndex(time)) 
 # old line:	if (length(space) > 1 && length(time) == 1) { 
   # BG: univariate time-wide tables get stuck here otherwise
@@ -31,7 +32,8 @@ stConstruct = function(x, space, time, SpatialObj = NULL,
 		else
 			endTime = as.POSIXct(index(time))
 		attr(endTime, "tzone") = tzone(time)
-		return(STIDF(sp[time,], time, x[time, -c(si, ti), drop=FALSE], endTime))
+		itime = as.integer(time)
+		return(STIDF(sp[itime,], time, x[itime, -c(si, ti), drop=FALSE], endTime))
 	} else if (length(space) == 1 && length(time) == 1) {
 		# long format, space indicates index of SpatialObj:
 		stopifnot(!is.null(SpatialObj))
