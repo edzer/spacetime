@@ -55,4 +55,31 @@ nc.st = stConstruct(as(nc, "data.frame"), geometry(nc), timesList,
 	TimeObj = t)
 }
 }}}
+
+if (requireNamespace("tibble", quietly = TRUE)) {
+	dat_df = data.frame(
+		z = c(35, 42, 49, 47),
+		proc = "Tmax",
+		lat = c(39.35, 39.35, 40.1, 40.1),
+		lon = -81.43,
+		date = as.Date(c("1990-01-01", "1990-01-02", "1990-01-01", "1990-01-02"))
+	)
+	dat_tib = tibble::as_tibble(dat_df)
+	stobj_df = stConstruct(dat_df, space = c("lon", "lat"), time = "date")
+	stobj_tib = stConstruct(dat_tib, space = c("lon", "lat"), time = "date")
+	stopifnot(identical(stobj_df, stobj_tib))
+
+	# long format with SpatialObj (full grid -> STFDF)
+	pts = SpatialPoints(unique(dat_df[, c("lon", "lat")]))
+	row.names(pts) = c("s1", "s2")
+	dat_df2 = data.frame(
+		sp_id = c("s1", "s1", "s2", "s2"),
+		date = as.Date(c("1990-01-01", "1990-01-02", "1990-01-01", "1990-01-02")),
+		z = c(35, 42, 49, 47)
+	)
+	dat_tib2 = tibble::as_tibble(dat_df2)
+	stf_df = stConstruct(dat_df2, space = "sp_id", time = "date", SpatialObj = pts)
+	stf_tib = stConstruct(dat_tib2, space = "sp_id", time = "date", SpatialObj = pts)
+	stopifnot(identical(stf_df, stf_tib))
+}
 ## IGNORE_RDIFF_END
